@@ -1,4 +1,4 @@
-/* Light theme only — intentionally no dark mode. */
+/* Light is the default; [data-theme="dark"] is set by the toggle or system setting. */
 :root {
   color-scheme: light;
   --bg: #f6f5f1;
@@ -10,7 +10,26 @@
   --accent-soft: #e4f2ec;
   --warn: #9a4b00;
   --warn-soft: #fff3e3;
+  --field: #ffffff;
+  --subtle: #f1efe9;
+  --shadow: rgba(0, 0, 0, 0.08);
   --radius: 12px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #161614;
+  --card: #1f1f1c;
+  --ink: #ecebe6;
+  --muted: #a3a19a;
+  --line: #34332f;
+  --accent: #5cc79c;
+  --accent-soft: #1c3a2e;
+  --warn: #f0b46b;
+  --warn-soft: #3a2a16;
+  --field: #191917;
+  --subtle: #2a2926;
+  --shadow: rgba(0, 0, 0, 0.4);
 }
 
 * {
@@ -99,7 +118,7 @@ input {
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--field);
 }
 
 input:focus {
@@ -144,13 +163,43 @@ button:focus-visible {
 }
 
 .icon:hover:not(:disabled) {
-  background: #f1efe9;
+  background: var(--subtle);
   color: var(--ink);
 }
 
 .icon:disabled {
   opacity: 0.3;
   cursor: default;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.theme-toggle {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.theme-toggle:hover {
+  color: var(--ink);
+  border-color: var(--muted);
+}
+
+.theme-toggle .to-light,
+[data-theme="dark"] .theme-toggle .to-dark {
+  display: none;
+}
+
+[data-theme="dark"] .theme-toggle .to-light {
+  display: inline;
 }
 
 .link {
@@ -166,7 +215,7 @@ button:focus-visible {
 .seg {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: #f1efe9;
+  background: var(--subtle);
   border-radius: 10px;
   padding: 4px;
   margin-bottom: 16px;
@@ -180,9 +229,9 @@ button:focus-visible {
 }
 
 .seg button.on {
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 2px var(--shadow);
 }
 
 .field {

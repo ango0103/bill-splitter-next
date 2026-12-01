@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { BillState, Item, Mode, Person, computeSplit, formatMoney } from "@/lib/split";
+import ThemeToggle from "./ThemeToggle";
 
 const STORAGE_KEY = "bill-splitter-next:v1";
 const TIP_PRESETS = ["0", "15", "18", "20"];
@@ -85,9 +86,12 @@ export default function BillSplitter() {
     <main className="wrap">
       <header className="top">
         <h1>Bill Splitter</h1>
-        <button className="link" onClick={reset}>
-          Start over
-        </button>
+        <div className="top-actions">
+          <ThemeToggle />
+          <button className="link" onClick={reset}>
+            Start over
+          </button>
+        </div>
       </header>
 
       <div className="grid">
