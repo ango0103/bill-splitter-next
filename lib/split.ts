@@ -106,3 +106,17 @@ export function computeSplit(state: BillState): SplitResult {
 
   return { subtotal, tax, tip, total: subtotal + tax + tip, shares, unassignedCents };
 }
+
+/** Where the bill currently being edited is kept in this browser. */
+export const BILL_STORAGE_KEY = "bill-splitter-next:v1";
+
+/** A split as stored in the Supabase `splits` table. */
+export type SavedSplit = {
+  id: string;
+  created_at: string;
+  title: string;
+  mode: Mode;
+  total_cents: number;
+  bill: BillState;
+  shares: PersonShare[];
+};

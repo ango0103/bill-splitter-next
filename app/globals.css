@@ -59,9 +59,63 @@ input {
 
 .top {
   display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
+  gap: 12px 20px;
   margin-bottom: 20px;
+}
+
+.narrow {
+  max-width: 440px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.tabs a {
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tabs a:hover {
+  color: var(--ink);
+}
+
+.tabs a[aria-current="page"] {
+  background: var(--subtle);
+  color: var(--ink);
+}
+
+.who-am-i {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+a {
+  color: var(--accent);
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+  background: var(--subtle);
+  padding: 1px 5px;
+  border-radius: 4px;
 }
 
 h1 {
@@ -200,6 +254,102 @@ button:focus-visible {
 
 [data-theme="dark"] .theme-toggle .to-light {
   display: inline;
+}
+
+.primary {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--card);
+  font-weight: 700;
+}
+
+.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.form {
+  display: grid;
+  gap: 4px;
+}
+
+.form .primary {
+  margin-top: 16px;
+}
+
+.form .warn {
+  margin-top: 14px;
+}
+
+.save {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.ok {
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.history {
+  list-style: none;
+  display: grid;
+  gap: 16px;
+}
+
+.history-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.history-head h2 {
+  margin-bottom: 2px;
+}
+
+.history-shares {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 6px 20px;
+  margin: 14px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-shares li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.history-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.secondary.inline {
+  width: auto;
+}
+
+.danger:hover {
+  color: var(--warn);
+}
+
+.empty p {
+  margin-top: -4px;
 }
 
 .link {

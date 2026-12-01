@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bill Splitter
 
-## Getting Started
+Split a bill evenly or by item, with tax and tip shared in proportion to what each person ordered. Sign in with email and password to save splits to your history.
 
-First, run the development server:
+Built with Next.js and Supabase. Runs locally.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Setup
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. **Create a Supabase project** at [supabase.com](https://supabase.com) (the free plan is fine).
+2. **Turn off email confirmation:** Authentication → Sign In / Providers → Email → switch off **Confirm email** → Save.
+3. **Create the table:** SQL Editor → New query → paste the contents of [`supabase/schema.sql`](supabase/schema.sql) → Run.
+4. **Add your keys:** copy `.env.example` to `.env.local` and fill in:
+   - `NEXT_PUBLIC_SUPABASE_URL`: Project Settings → Data API → Project URL
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: Project Settings → API Keys → publishable key (`sb_publishable_…`; a legacy `anon` key also works)
+5. **Run it:**
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   Open http://localhost:3000, create an account, and start splitting.
 
-## Learn More
+## How it works
 
-To learn more about Next.js, take a look at the following resources:
+- `/login`: sign in or create an account (email + password).
+- `/`: the splitter. **Save to history** stores the bill and each person's share.
+- `/history`: your saved splits, newest first. Reopen one in the splitter or delete it.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Row-level security in `supabase/schema.sql` means each user can only read, add and delete their own splits. The publishable key is safe to use in the browser; never put the `service_role` / secret key in `.env.local`.

@@ -1,10 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { BillState, Item, Mode, Person, computeSplit, formatMoney } from "@/lib/split";
-import ThemeToggle from "./ThemeToggle";
+import {
+  BILL_STORAGE_KEY as STORAGE_KEY,
+  BillState,
+  Item,
+  Mode,
+  Person,
+  computeSplit,
+  formatMoney,
+} from "@/lib/split";
+import { supabase } from "@/lib/supabase";
+import { useRequireSession } from "@/lib/useSession";
+import Link from "next/link";
+import NavBar from "./NavBar";
+import SetupNotice from "./SetupNotice";
 
-const STORAGE_KEY = "bill-splitter-next:v1";
 const TIP_PRESETS = ["0", "15", "18", "20"];
 
 let counter = 0;
@@ -27,6 +38,10 @@ function initialState(): BillState {
 export default function BillSplitter() {
   const [bill, setBill] = useState<BillState>(initialState);
   const [loaded, setLoaded] = useState(false);
+  const { loading, session } = useRequireSession();
+  const [title, setTitle] = useState("");
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [saveError, setSaveError] = useState("");
 
   // Restore the last bill from this browser (no account, nothing leaves the device).
   useEffect(() => {
@@ -46,6 +61,31 @@ export default function BillSplitter() {
 
   const result = useMemo(() => computeSplit(bill), [bill]);
   const update = (patch: Partial<BillState>) => setBill((b) => ({ ...b, ...patch }));
+
+  // Any edit after saving means the current bill is no longer the saved one.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSaveState((s) => (s === "saved" || s === "error" ? "idle" : s));
+  }, [bill]);
+
+  const save = async () => {
+    if (!supabase) return;
+    setSaveState("saving");
+    const { error } = await supabase.from("splits").insert({
+      title: title.trim(),
+      mode: bill.mode,
+      total_cents: result.total,
+      bill,
+      shares: result.shares,
+    });
+    if (error) {
+      setSaveError(error.message);
+      setSaveState("error");
+    } else {
+      setTitle("");
+      setSaveState("saved");
+    }
+  };
 
   // People
   const addPerson = () =>
@@ -82,17 +122,16 @@ export default function BillSplitter() {
 
   const label = (p: Person, i: number) => p.name.trim() || `Person ${i + 1}`;
 
+  if (!supabase) return <SetupNotice />;
+  if (loading || !session) return <main className="wrap muted">Loading…</main>;
+
   return (
     <main className="wrap">
-      <header className="top">
-        <h1>Bill Splitter</h1>
-        <div className="top-actions">
-          <ThemeToggle />
-          <button className="link" onClick={reset}>
-            Start over
-          </button>
-        </div>
-      </header>
+      <NavBar email={session.user.email}>
+        <button className="link" onClick={reset}>
+          Start over
+        </button>
+      </NavBar>
 
       <div className="grid">
         <div className="col">
@@ -256,6 +295,32 @@ export default function BillSplitter() {
               <dd>{formatMoney(result.total)}</dd>
             </div>
           </dl>
+          <div className="save">
+            <input
+              aria-label="Name this split (optional)"
+              placeholder="Name this split (optional)"
+              value={title}
+              maxLength={80}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+            <button
+              className="primary"
+              onClick={save}
+              disabled={saveState === "saving" || result.total === 0}
+            >
+              {saveState === "saving" ? "Saving…" : "Save to history"}
+            </button>
+            {saveState === "saved" && (
+              <p className="ok" role="status">
+                Saved. <Link href="/history">View history</Link>
+              </p>
+            )}
+            {saveState === "error" && (
+              <p className="warn" role="alert">
+                Couldn&apos;t save: {saveError}
+              </p>
+            )}
+          </div>
           <p className="muted note">Tax and tip are shared in proportion to what each person ordered. Tip is on the pre-tax subtotal.</p>
         </section>
       </div>
